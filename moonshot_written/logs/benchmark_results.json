@@ -1,0 +1,42 @@
+[
+  {
+    "task_name": "简单计算",
+    "expected_complexity": 1,
+    "actual_iterations": 2,
+    "execution_time": 0.0898890495300293,
+    "efficiency": 0.5,
+    "speed": 11.124825606993756
+  },
+  {
+    "task_name": "中等计算",
+    "expected_complexity": 2,
+    "actual_iterations": 2,
+    "execution_time": 0.06782674789428711,
+    "efficiency": 1.0,
+    "speed": 14.743446074675028
+  },
+  {
+    "task_name": "复杂计算",
+    "expected_complexity": 3,
+    "actual_iterations": 2,
+    "execution_time": 0.10705900192260742,
+    "efficiency": 1.5,
+    "speed": 9.340643776250563
+  },
+  {
+    "task_name": "简单搜索",
+    "expected_complexity": 2,
+    "actual_iterations": 2,
+    "execution_time": 0.06000638008117676,
+    "efficiency": 1.0,
+    "speed": 16.6648946103264
+  },
+  {
+    "task_name": "复合任务",
+    "expected_complexity": 5,
+    "actual_iterations": 2,
+    "execution_time": 0.07596302032470703,
+    "efficiency": 2.5,
+    "speed": 13.164300151908904
+  }
+]

@@ -1,0 +1,778 @@
+<title>上岸吧税务局</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@700;900&family=JetBrains+Mono:wght@400;700&display=swap">
+<style>
+/* ============ tokens ============ */
+:root{
+  --paper:#E7EAE2;
+  --card:#F3F5EF;
+  --card-2:#DFE4DA;
+  --ink:#1B2026;
+  --ink-soft:#5A6470;
+  --line:#C3CBBF;
+  --blue:#12406F;
+  --blue-soft:#4A7AA8;
+  --blue-wash:rgba(18,64,111,.08);
+  --seal:#B8302B;
+  --seal-wash:rgba(184,48,43,.10);
+  --gold:#A8823C;
+  --mark:#1B2026;
+  --shadow:0 1px 0 rgba(27,32,38,.10), 0 12px 28px -18px rgba(18,64,111,.55);
+  --guilloche:rgba(18,64,111,.055);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --paper:#0F151C;
+    --card:#18212B;
+    --card-2:#131C25;
+    --ink:#DDE4EA;
+    --ink-soft:#8B99A7;
+    --line:#2B3745;
+    --blue:#7FB2E2;
+    --blue-soft:#5C86AE;
+    --blue-wash:rgba(127,178,226,.10);
+    --seal:#E2604F;
+    --seal-wash:rgba(226,96,79,.14);
+    --gold:#D3AF63;
+    --mark:#8B99A7;
+    --shadow:0 1px 0 rgba(0,0,0,.4), 0 14px 30px -18px rgba(0,0,0,.9);
+    --guilloche:rgba(127,178,226,.05);
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#0F151C;
+  --card:#18212B;
+  --card-2:#131C25;
+  --ink:#DDE4EA;
+  --ink-soft:#8B99A7;
+  --line:#2B3745;
+  --blue:#7FB2E2;
+  --blue-soft:#5C86AE;
+  --blue-wash:rgba(127,178,226,.10);
+  --seal:#E2604F;
+  --seal-wash:rgba(226,96,79,.14);
+  --gold:#D3AF63;
+  --mark:#8B99A7;
+  --shadow:0 1px 0 rgba(0,0,0,.4), 0 14px 30px -18px rgba(0,0,0,.9);
+  --guilloche:rgba(127,178,226,.05);
+}
+
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:var(--paper);
+  color:var(--ink);
+  font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  font-size:15px;
+  line-height:1.75;
+  -webkit-font-smoothing:antialiased;
+}
+/* 发票防伪底纹 */
+body::before{
+  content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:
+    repeating-linear-gradient(45deg, var(--guilloche) 0 1px, transparent 1px 9px),
+    repeating-linear-gradient(-45deg, var(--guilloche) 0 1px, transparent 1px 9px);
+}
+.mono{font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-numeric:tabular-nums}
+
+/* ============ 答题卡外框 ============ */
+.sheet{
+  position:relative;z-index:1;
+  max-width:940px;margin:0 auto;padding:0 34px 72px;
+}
+/* 机读定位黑块 */
+.sheet::before,.sheet::after{
+  content:"";position:absolute;top:96px;bottom:120px;width:9px;
+  background:repeating-linear-gradient(to bottom, var(--mark) 0 9px, transparent 9px 22px);
+  opacity:.5;
+}
+.sheet::before{left:8px}
+.sheet::after{right:8px}
+
+/* ============ 抬头 ============ */
+.hdr{padding:34px 0 18px;border-bottom:2px solid var(--seal);position:relative}
+.hdr .org{
+  font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.34em;
+  color:var(--seal);text-transform:uppercase;
+}
+.hdr h1{
+  font-family:"Noto Serif SC",serif;font-weight:900;
+  font-size:clamp(30px,6.2vw,46px);line-height:1.15;margin:6px 0 4px;
+  color:var(--seal);letter-spacing:.06em;text-wrap:balance;
+}
+.hdr .sub{color:var(--ink-soft);font-size:13px;letter-spacing:.14em}
+.hdr .no{
+  position:absolute;right:0;top:38px;text-align:right;font-size:11px;
+  color:var(--ink-soft);letter-spacing:.1em;line-height:1.6;
+}
+
+/* ============ 流程条 ============ */
+.flow{display:flex;gap:0;margin:16px 0 26px;border:1px solid var(--line);background:var(--card)}
+.flow div{
+  flex:1;padding:9px 4px;text-align:center;font-size:12px;letter-spacing:.16em;
+  color:var(--ink-soft);border-right:1px solid var(--line);position:relative;
+}
+.flow div:last-child{border-right:0}
+.flow div.on{background:var(--blue);color:var(--paper);font-weight:700}
+.flow div.done{color:var(--blue);background:var(--blue-wash)}
+
+/* ============ 通用块 ============ */
+.panel{
+  background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow);
+  padding:22px 24px;margin-bottom:18px;
+}
+.panel > h2{
+  font-family:"Noto Serif SC",serif;font-weight:700;font-size:17px;margin:0 0 14px;
+  letter-spacing:.1em;color:var(--blue);
+  display:flex;align-items:center;gap:10px;
+}
+.panel > h2::after{content:"";flex:1;height:1px;background:var(--line)}
+.eyebrow{
+  font-family:"JetBrains Mono",monospace;font-size:10.5px;letter-spacing:.28em;
+  color:var(--ink-soft);text-transform:uppercase;
+}
+p{margin:0 0 12px;max-width:62ch}
+.muted{color:var(--ink-soft)}
+
+/* ============ 涂卡按钮 ============ */
+.btn{
+  font-family:inherit;font-size:14px;font-weight:500;
+  background:var(--card);color:var(--ink);
+  border:1px solid var(--ink);padding:9px 20px;cursor:pointer;
+  letter-spacing:.1em;transition:background .15s,color .15s;
+}
+.btn:hover{background:var(--ink);color:var(--card)}
+.btn.primary{background:var(--seal);border-color:var(--seal);color:#fff}
+.btn.primary:hover{background:var(--ink);border-color:var(--ink);color:var(--card)}
+.btn:focus-visible,.opt:focus-visible,.act:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.btn[disabled]{opacity:.4;cursor:not-allowed}
+
+/* ============ 考生档案 / 属性涂卡条 ============ */
+.layout{display:grid;grid-template-columns:250px 1fr;gap:18px;align-items:start}
+@media(max-width:760px){.layout{grid-template-columns:1fr}}
+.stat{margin-bottom:12px}
+.stat .top{display:flex;justify-content:space-between;align-items:baseline;font-size:12.5px;letter-spacing:.1em}
+.stat .top b{font-family:"JetBrains Mono",monospace;font-size:13px;font-weight:700}
+.cells{display:flex;gap:2px;margin-top:5px}
+.cells i{
+  flex:1;height:11px;background:var(--card-2);border:1px solid var(--line);
+  transition:background .35s ease;
+}
+.cells i.f{background:var(--blue);border-color:var(--blue)}
+.stat.warn .cells i.f{background:var(--seal);border-color:var(--seal)}
+
+/* ============ 出身卡 ============ */
+.origins{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:12px}
+.act{
+  text-align:left;font-family:inherit;color:var(--ink);
+  background:var(--card);border:1px solid var(--line);padding:14px 16px;cursor:pointer;
+  display:block;width:100%;transition:border-color .15s,transform .15s,background .15s;
+}
+.act:hover{border-color:var(--seal);transform:translateY(-2px)}
+.act h3{margin:0 0 4px;font-size:15px;font-family:"Noto Serif SC",serif;font-weight:700;letter-spacing:.06em}
+.act .d{font-size:12.5px;color:var(--ink-soft);line-height:1.6;margin:0}
+.act .tag{
+  display:inline-block;margin-top:8px;font-family:"JetBrains Mono",monospace;
+  font-size:10.5px;letter-spacing:.1em;color:var(--blue);
+  border:1px solid var(--line);padding:1px 7px;
+}
+.act .tag.cost{color:var(--seal)}
+
+/* ============ 周历 / 日志 ============ */
+.weekbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;
+  border-bottom:1px dashed var(--line);padding-bottom:10px}
+.weekbar .w{font-family:"Noto Serif SC",serif;font-weight:900;font-size:24px;letter-spacing:.05em}
+.weekbar .w em{font-style:normal;color:var(--seal)}
+.log{border-left:3px solid var(--gold);padding:2px 0 2px 14px;margin-top:16px;
+  max-height:190px;overflow-y:auto}
+.log p{font-size:13px;margin:0 0 7px;color:var(--ink-soft)}
+.log p b{color:var(--ink)}
+.log p .up{color:var(--blue);font-family:"JetBrains Mono",monospace}
+.log p .dn{color:var(--seal);font-family:"JetBrains Mono",monospace}
+
+/* ============ 考试题 ============ */
+.qhead{display:flex;justify-content:space-between;align-items:center;
+  border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:16px}
+.qcat{font-size:11px;letter-spacing:.24em;color:var(--seal);font-family:"JetBrains Mono",monospace}
+.timer{font-family:"JetBrains Mono",monospace;font-size:20px;font-weight:700;letter-spacing:.06em}
+.timer.hot{color:var(--seal)}
+.qtext{font-size:16px;line-height:1.9;margin-bottom:18px;white-space:pre-wrap}
+.opt{
+  display:flex;gap:13px;align-items:flex-start;width:100%;text-align:left;
+  font-family:inherit;font-size:14.5px;color:var(--ink);line-height:1.7;
+  background:transparent;border:1px solid transparent;border-bottom:1px solid var(--line);
+  padding:11px 10px;cursor:pointer;transition:background .15s;
+}
+.opt:hover{background:var(--blue-wash)}
+.bub{
+  flex:0 0 auto;width:22px;height:22px;border-radius:50%;border:1.6px solid var(--ink);
+  display:grid;place-items:center;font-family:"JetBrains Mono",monospace;font-size:11px;
+  margin-top:1px;transition:background .2s,color .2s,box-shadow .2s;
+}
+.opt.pick .bub{background:var(--ink);color:var(--card);box-shadow:0 0 0 3px var(--blue-wash)}
+.opt.right{background:var(--blue-wash)}
+.opt.right .bub{background:var(--blue);border-color:var(--blue);color:#fff}
+.opt.wrong .bub{background:var(--seal);border-color:var(--seal);color:#fff}
+.exp{
+  border-left:3px solid var(--blue);background:var(--blue-wash);
+  padding:12px 15px;margin-top:16px;font-size:13.5px;
+}
+.exp b{color:var(--blue)}
+.prog{display:flex;gap:4px;margin-bottom:4px}
+.prog i{width:16px;height:5px;background:var(--card-2);border:1px solid var(--line)}
+.prog i.ok{background:var(--blue);border-color:var(--blue)}
+.prog i.no{background:var(--seal);border-color:var(--seal)}
+
+/* ============ 成绩单 ============ */
+.score{width:100%;border-collapse:collapse;margin:6px 0 4px}
+.score th,.score td{border:1px solid var(--line);padding:9px 12px;text-align:left;font-size:13.5px}
+.score th{background:var(--blue-wash);font-weight:500;letter-spacing:.1em;width:38%}
+.score td{font-family:"JetBrains Mono",monospace;font-weight:700}
+.score tr.total td,.score tr.total th{background:var(--seal-wash);color:var(--seal);font-size:16px}
+
+/* 红章 */
+.seal{
+  position:relative;margin:26px auto 8px;width:186px;height:186px;
+  border:5px solid var(--seal);border-radius:50%;color:var(--seal);
+  display:grid;place-items:center;text-align:center;
+  font-family:"Noto Serif SC",serif;font-weight:900;letter-spacing:.14em;
+  transform:rotate(-13deg);opacity:.9;
+  animation:stamp .5s cubic-bezier(.2,1.5,.4,1) both;
+}
+.seal .big{font-size:29px;line-height:1.3}
+.seal .sm{font-size:11px;letter-spacing:.2em;font-family:"JetBrains Mono",monospace;font-weight:400}
+.seal::after{
+  content:"";position:absolute;inset:9px;border:1.5px solid var(--seal);border-radius:50%;
+}
+@keyframes stamp{
+  0%{transform:rotate(-30deg) scale(2.4);opacity:0}
+  60%{opacity:.95}
+  100%{transform:rotate(-13deg) scale(1);opacity:.9}
+}
+@media (prefers-reduced-motion:reduce){
+  .seal{animation:none}
+  .act:hover{transform:none}
+  *{transition:none !important}
+}
+.ranklist{list-style:none;padding:0;margin:10px 0 0}
+.ranklist li{
+  display:flex;justify-content:space-between;padding:8px 12px;border:1px solid var(--line);
+  margin-bottom:-1px;font-size:13.5px;
+}
+.ranklist li.me{border-color:var(--seal);background:var(--seal-wash);font-weight:700;position:relative;z-index:1}
+.ranklist li .mono{color:var(--ink-soft)}
+.ranklist li.me .mono{color:var(--seal)}
+
+.foot{text-align:center;font-size:11.5px;color:var(--ink-soft);letter-spacing:.14em;
+  margin-top:28px;padding-top:16px;border-top:1px dashed var(--line)}
+.hide{display:none}
+@media(max-width:600px){
+  .sheet{padding:0 20px 56px}
+  .sheet::before,.sheet::after{width:5px;background-size:100% 22px}
+  .sheet::before{left:2px}.sheet::after{right:2px}
+  .hdr .no{position:static;text-align:left;margin-top:12px}
+  .hdr{padding-top:26px}
+  .flow div{font-size:11px;letter-spacing:.06em;padding:8px 2px}
+  .score th{width:34%}
+}
+.ranklist li{flex-wrap:wrap;gap:2px 12px}
+.ranklist li>span:first-child{white-space:nowrap}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.notice{border:1px dashed var(--seal);color:var(--seal);padding:10px 14px;font-size:13px;margin-bottom:14px}
+</style>
+
+<div class="sheet">
+  <header class="hdr">
+    <div class="org">Nationwide Civil Service Examination · TAX</div>
+    <h1>上岸吧！税务局</h1>
+    <div class="sub">国家税务总局某市税务局 · 一级行政执法员 · 招录 1 人</div>
+    <div class="no mono" id="ticket">准考证号<br>—— —— ——</div>
+  </header>
+
+  <div class="flow" id="flow">
+    <div data-s="0">报　名</div>
+    <div data-s="1">备　考</div>
+    <div data-s="2">笔　试</div>
+    <div data-s="3">面　试</div>
+    <div data-s="4">公　示</div>
+  </div>
+
+  <main id="stage"></main>
+
+  <div class="foot">题目为模拟练习内容，与真实试题无关　·　祝各位考生成功上岸</div>
+</div>
+
+<script>
+/* ==================== 题库 ==================== */
+/* c=模块  q=题干  o=选项  a=正确项下标  e=解析  t=1 表示税务专业题（可触发"专业直觉") */
+const BANK=[
+{c:"常识判断",t:1,q:"自2019年4月1日起，增值税一般纳税人销售货物、提供加工修理修配劳务适用的基本税率是：",
+ o:["17%","16%","13%","9%"],a:2,
+ e:"经2018年、2019年两次下调，基本税率由17%→16%→13%。9%适用于交通运输、建筑、不动产租赁、农产品等。"},
+{c:"常识判断",t:1,q:"居民个人取得综合所得，计算应纳税所得额时的基本减除费用标准是：",
+ o:["每年3.6万元","每年6万元","每年9.6万元","每年12万元"],a:1,
+ e:"自2018年10月1日起，基本减除费用为每月5000元，全年6万元，俗称『起征点提到5000』。"},
+{c:"常识判断",t:1,q:"下列各项中，不属于个人所得税专项附加扣除的是：",
+ o:["赡养老人","住房租金","住房公积金","3岁以下婴幼儿照护"],a:2,
+ e:"专项附加扣除共七项：子女教育、继续教育、大病医疗、住房贷款利息、住房租金、赡养老人、3岁以下婴幼儿照护。住房公积金属于『专项扣除』（三险一金），不是『专项附加扣除』——一字之差，考点所在。"},
+{c:"常识判断",t:1,q:"现行政策下，增值税小规模纳税人的年应征增值税销售额标准为：",
+ o:["100万元及以下","300万元及以下","500万元及以下","1000万元及以下"],a:2,
+ e:"自2018年5月1日起统一为500万元。超过标准应当登记为一般纳税人。"},
+{c:"常识判断",t:1,q:"我国企业所得税的法定税率是：",
+ o:["15%","20%","25%","33%"],a:2,
+ e:"法定税率25%。高新技术企业15%、小型微利企业有阶段性优惠税率，均属税收优惠而非法定税率。"},
+{c:"常识判断",t:1,q:"因税务机关责任致使纳税人少缴税款的，税务机关在多少年内可以要求纳税人补缴税款，但不得加收滞纳金？",
+ o:["三年内","五年内","十年内","无限期"],a:0,
+ e:"《税收征管法》第52条：税务机关责任的，三年内可要求补缴、不加滞纳金；纳税人计算错误等失误的，三年内可追征，特殊情况（累计10万元以上）延长到五年；偷、抗、骗税的，无限期追征。"},
+{c:"常识判断",t:1,q:"下列税种中，属于中央与地方共享税的是：",
+ o:["关税","车辆购置税","增值税","消费税"],a:2,
+ e:"关税、消费税、车辆购置税均为中央税；增值税为共享税，企业所得税、个人所得税也是共享税。"},
+{c:"常识判断",t:1,q:"从事生产、经营的纳税人自领取营业执照之日起，应当在多少日内申报办理税务登记？",
+ o:["十五日","三十日","六十日","九十日"],a:1,
+ e:"《税收征管法》第15条规定为三十日内。现已普遍实行『一照一码』登记信息共享。"},
+{c:"常识判断",t:1,q:"我国车辆购置税的税率是：",
+ o:["3%","5%","10%","13%"],a:2,
+ e:"《车辆购置税法》规定税率为10%，实行价外征收、一次课征。"},
+{c:"常识判断",t:1,q:"我国纳税信用级别由高到低依次划分为：",
+ o:["A、B、C、D 四级","A、B、M、C、D 五级","优、良、中、差 四级","一至五级"],a:1,
+ e:"现行为A、B、M、C、D五级，其中M级适用于新设立企业及年度内无经营收入且评价指标得分70分以上的企业。"},
+{c:"常识判断",t:1,q:"根据税收法定原则，税种的设立、税率的确定和税收征收管理等税收基本制度：",
+ o:["可以由国务院制定行政法规规定","只能制定法律","可以由税务总局规章规定","由省级人大决定"],a:1,
+ e:"《立法法》明确税收基本制度属于法律保留事项，只能制定法律，这是税收法定原则的直接法律依据。"},
+{c:"常识判断",t:1,q:"下列关于消费税征收环节的表述，正确的是：",
+ o:["所有应税消费品均在零售环节征收","金银首饰在零售环节征收","卷烟只在生产环节征收一道","所有应税消费品均在批发环节征收"],a:1,
+ e:"消费税一般在生产、委托加工和进口环节征收；金银首饰、铂金首饰、钻石及钻石饰品改在零售环节；卷烟在生产和批发两个环节各征一道。"},
+
+{c:"数量关系",q:"某税务分局有 12 名工作人员，其中女性 4 名。现要从中选出 3 人组成检查组，要求至少有 1 名女性。不同的选法共有：",
+ o:["164 种","168 种","180 种","220 种"],a:0,
+ e:"正难则反。总选法 C(12,3)=220，全为男性 C(8,3)=56，220−56=164 种。『至少』型题目优先用反面法。"},
+{c:"数量关系",q:"整理一批申报资料，甲单独做需 10 天，乙单独做需 15 天。两人合作期间甲请假若干天，结果共用 9 天完成。甲请假了：",
+ o:["3 天","4 天","5 天","6 天"],a:2,
+ e:"乙全程做 9 天，完成 9/15=3/5；剩余 2/5 由甲完成，需 (2/5)×10=4 天。故甲请假 9−4=5 天。"},
+{c:"数量关系",q:"某商品成本 100 元，在成本基础上加价 40% 作为标价，促销时按标价打八折出售。该商品的利润率是：",
+ o:["8%","12%","20%","32%"],a:1,
+ e:"标价 140 元，售价 140×0.8=112 元，利润 12 元，利润率 12/100=12%。注意利润率的分母是成本。"},
+{c:"数量关系",q:"某办税服务厅上午办理业务 36 笔，下午比上午多 25%。该厅全天共办理业务：",
+ o:["72 笔","76 笔","81 笔","90 笔"],a:2,
+ e:"下午 36×(1+25%)=45 笔，全天 36+45=81 笔。"},
+{c:"数量关系",q:"数列 2、5、11、23、47、（　）的下一项是：",
+ o:["93","94","95","96"],a:2,
+ e:"递推规律为『前项×2＋1』：2×2+1=5，5×2+1=11，11×2+1=23，23×2+1=47，47×2+1=95。"},
+
+{c:"资料分析",q:"2023 年某市税收收入 520 亿元，比上年增长 4%。2022 年该市税收收入约为：",
+ o:["480 亿元","500 亿元","512 亿元","541 亿元"],a:1,
+ e:"基期量＝现期量÷(1+增长率)=520÷1.04=500 亿元。切忌用 520×(1−4%)≈499.2 直接作答，虽接近但方法错误。"},
+{c:"资料分析",q:"2023 年某市税收收入 520 亿元，其中国内增值税 240 亿元。增值税占全市税收收入的比重约为：",
+ o:["38.5%","42.3%","46.2%","51.7%"],a:2,
+ e:"240÷520≈46.2%。速算：240/520=6/13≈0.4615。"},
+{c:"资料分析",q:"某市三个税种收入由 2022 年到 2023 年的变化为：增值税 100→120 亿元，企业所得税 50→65 亿元，个人所得税 40→46 亿元。增长最快的税种是：",
+ o:["增值税","企业所得税","个人所得税","三者相同"],a:1,
+ e:"增速分别为 20%、30%、15%。注意区分『增长量最大』（增值税 20 亿）与『增长率最高』（企业所得税 30%）。"},
+
+{c:"言语理解",q:"将下列句子重新排序，语意最连贯的是：\n①因此，办税服务的每一次流程优化\n②纳税人的满意度是检验税收工作的重要标尺\n③都是在回应这一标尺\n④这一标尺不写在文件里，而写在办税大厅的等候时间里",
+ o:["①③②④","②④①③","④②①③","②①③④"],a:1,
+ e:"②提出『标尺』为总起，④承接『这一标尺』作解释，①③构成『因此……都是……』的完整推论。②④①③衔接自然。"},
+{c:"言语理解",q:"税收数据的价值不在于数据本身有多庞大，而在于能否转化为对经营主体的精准服务。如果只是把报表从纸面搬到屏幕，把窗口排队换成系统等待，那么所谓数字化不过是换了一种形式的繁琐。\n这段文字意在强调：",
+ o:["税收数据规模正在快速增长","数字化转型应落脚于服务体验的实质改善","纸质报表已经完全被电子报表取代","办税窗口排队现象亟待解决"],a:1,
+ e:"文段为『不在于……而在于……』的转折结构，重点在后半句；后文以假设从反面论证，落脚点仍是数字化必须带来实质改善。A、C、D 均为片面或无中生有。"},
+
+{c:"判断推理",q:"税务机关∶征税　相当于　（　）∶（　）",
+ o:["律师∶辩护","人民法院∶审判","医院∶挂号","企业∶纳税"],a:1,
+ e:"题干为『国家机关与其法定职能』的对应关系。人民法院行使审判权，对应最贴切。律师是职业非机关；挂号是医院的服务流程而非核心职能。"},
+{c:"判断推理",t:1,q:"【定义】偷税是指纳税人伪造、变造、隐匿、擅自销毁账簿凭证，或在账簿上多列支出、少列或不列收入，或经税务机关通知申报而拒不申报，不缴或者少缴应纳税款的行为。\n根据上述定义，下列属于偷税的是：",
+ o:["某企业因财务人员计算错误，少缴税款 2 万元","某餐饮店将现金收入不入账，少缴增值税 8 万元","某公司已如实申报，但因资金紧张逾期未缴税款","某外贸企业虚构出口业务骗取退税 30 万元"],a:1,
+ e:"B 属于『少列或不列收入』，符合定义。A 为计算错误导致的漏税，无主观故意；C 为欠税；D 为骗取出口退税，属另一独立行为，不在本定义范围。"},
+{c:"判断推理",q:"如果企业按期办理纳税申报，就不会被列为非正常户。现查明某企业已被列为非正常户。由此可以推出：",
+ o:["该企业没有按期办理纳税申报","该企业一定存在偷税行为","该企业将被吊销营业执照","该企业申报数据不实"],a:0,
+ e:"充分条件假言推理：肯前必肯后，否后必否前。已知结论『被列为非正常户』为否定后件，故可推出否定前件，即未按期申报。B、C、D 均超出题干信息。"},
+];
+
+/* ==================== 面试题 ==================== */
+const INTERVIEW=[
+{c:"综合分析",q:"有人说，税收是取之于民、用之于民；也有人说，征税就是税务机关与纳税人的一场博弈。对这两种说法，你怎么看？",
+ o:[
+  {t:"两种说法都有道理，具体问题具体分析，我会在工作中灵活把握。",s:1,f:"表态含糊，没有观点，是结构化面试最容易失分的『和稀泥』式回答。"},
+  {t:"第一种说法揭示了税收的本质属性；第二种说法把征纳关系简单对立化了。我认为应当构建的是和谐征纳关系：一方面依法征收、应收尽收，另一方面落实好减税降费、优化办税服务，让纳税人有获得感。",s:7,f:"先辨析、再立论、后落地，层次清晰，且体现了对征纳关系新定位的理解，是高分作答思路。"},
+  {t:"第二种说法完全错误，纳税人必须无条件配合税务机关执法。",s:2,f:"观点绝对化，且忽视了纳税人权利保护，与服务型税务机关的定位不符。"},
+  {t:"税收当然是取之于民、用之于民，这是宪法规定的公民义务，不需要讨论。",s:3,f:"只答对了一半，回避了对第二种说法的辨析，综合分析题最忌只谈其一。"}]},
+{c:"应急应变",q:"你是办税服务厅窗口人员。一位老人因材料不齐无法办理业务，情绪激动大声争辩，周围已有群众围观拍摄。此时你怎么处理？",
+ o:[
+  {t:"立即请安保人员把老人带离大厅，避免影响其他纳税人办理业务。",s:1,f:"简单粗暴，极易激化矛盾并引发舆情，应急应变题中属于典型的错误处置。"},
+  {t:"先请老人到休息区落座、倒杯水安抚情绪，同时告知围观群众业务照常办理；随后逐项核对材料，说明缺什么、去哪补、多久能办；对确有困难的启动帮办代办和绿色通道，留下联系方式跟进到底，事后向科室反馈优化老年人办税指引。",s:7,f:"安抚—疏导—解决—跟进—复盘，五个层次完整，既处理了现场又体现为民服务，得分最高。"},
+  {t:"耐心向老人解释规定，材料不齐确实无法办理，请他补齐后再来。",s:3,f:"于法有据但止步于此，没有安抚情绪、没有提供替代方案，也没有处理围观舆情风险。"},
+  {t:"为了平息事态，先破例给老人办理，事后再补交材料。",s:2,f:"突破制度底线换取现场平静，违反依法行政原则，将带来更大执法风险。"}]},
+{c:"组织管理",q:"分局要开展『便民办税春风行动』，组织业务骨干进企业宣讲最新税费优惠政策，领导把这项工作交给你负责。你会怎么组织？",
+ o:[
+  {t:"先摸清辖区企业类型和涉税诉求，按制造业、小微企业、个体工商户等分类；据此定制宣讲内容并配套政策明白卡，安排熟悉对应行业的骨干主讲；线下宣讲与线上直播答疑相结合；结束后收集问题清单，形成台账逐条办结并回访满意度。",s:7,f:"调研分类—内容定制—人员匹配—多渠道—闭环反馈，组织管理题的完整链条，且突出了针对性和实效。"},
+  {t:"制定详细方案报领导审批，按方案时间节点逐项落实，确保不出差错。",s:3,f:"程序正确但内容空洞，通篇没有具体举措，考官无法看出你的组织能力。"},
+  {t:"发一份政策汇编到各企业微信群，请企业自行学习，有问题再联系我们。",s:1,f:"以发资料代替宣讲，本质是不作为，与『进企业』的任务要求完全不符。"},
+  {t:"邀请全部辖区企业到分局会议室统一开会宣讲，一次性讲完所有政策。",s:2,f:"『一锅烩』式宣讲缺乏针对性，且违背了『进企业』上门服务的初衷。"}]},
+];
+
+/* ==================== 基础工具 ==================== */
+const $=s=>document.querySelector(s);
+const stage=$('#stage');
+const rnd=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+const cl=(v,a=0,b=100)=>Math.max(a,Math.min(b,v));
+const sh=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
+const f1=n=>n.toFixed(1);
+const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const WEEKS=12;
+let S={},timer=null;
+
+/* ==================== 考生出身 ==================== */
+const ORIGINS=[
+ {n:"应届毕业生",d:"财政学专业大四在读，课表还没结束，论文和申论一起写。",
+  s:{xc:34,sl:30,zy:46,en:92,md:62},tag:"专业底子好　精力充沛"},
+ {n:"在职备考",d:"税务师事务所三年经验，实务很熟，只是加班从不缺席。",
+  s:{xc:30,sl:36,zy:60,en:58,md:66},tag:"实务经验强　精力吃紧"},
+ {n:"二　战　生",d:"去年综合成绩差 0.53 分，名字停在递补名单第一位。",
+  s:{xc:50,sl:46,zy:40,en:70,md:38},tag:"应试熟练　心态易崩"},
+ {n:"中文系笔杆子",d:"单位材料都归你写，申论是舒适区，数量关系是深渊。",
+  s:{xc:32,sl:56,zy:26,en:84,md:70},tag:"申论突出　行测偏弱"},
+];
+
+/* ==================== 每周行动 ==================== */
+const ACTS=[
+ {k:"xc",n:"刷行测题库",d:"五大模块滚动训练，一套卷两小时，错题本再翻一遍。",g:"行测 +4~7",c:"精力 −12"},
+ {k:"sl",n:"精练申论",d:"一篇大作文加一道归纳概括，逐字自批。",g:"申论 +4~7",c:"精力 −12"},
+ {k:"zy",n:"攻税法专业",d:"增值税、个人所得税、征管法，条文与案例一起背。",g:"专业 +5~8",c:"精力 −10"},
+ {k:"mk",n:"参加全真模考",d:"掐表两小时，出分见真章——也见心态。",g:"三项小幅提升",c:"精力 −18｜心态浮动"},
+ {k:"xx",n:"彻底休息一天",d:"关掉题库，去江边走一走。",g:"精力 +26｜心态 +9",c:"本周不涨分"},
+ {k:"qz",n:"泡上岸交流群",d:"看看别人做到第几套了。",g:"精力 +8｜心态浮动",c:"一晚上就这么没了"},
+];
+
+/* ==================== 随机事件 ==================== */
+const EVENTS=[
+ {t:"报名人数公布：你报考的岗位竞争比 <b>486∶1</b>，缴费入口还在开放。",e:{md:-9}},
+ {t:"招录公告更正：该岗位<b>增加 1 个名额</b>，招录人数变为 2 人。",e:{md:11}},
+ {t:"亲戚在家族群里问：<b>『考上了没？』</b>下面跟了七个点赞。",e:{md:-7}},
+ {t:"刷到一套宝藏税法冲刺资料，标注密密麻麻，<b>如获至宝</b>。",e:{zy:6,md:3}},
+ {t:"连着三天只睡五小时，<b>模考时看错了三道题干</b>。",e:{en:-10,md:-5}},
+ {t:"同岗位的研友宣布<b>弃考</b>，把资料全部打包发给了你。",e:{xc:3,sl:3,md:4}},
+ {t:"单位临时安排出差，<b>整整一周没碰过题</b>。",e:{en:-8,md:-4}},
+ {t:"食堂今天加鸡腿，晚上做题<b>正确率意外地高</b>。",e:{en:9,md:5}},
+ {t:"资料分析速算终于开窍，一道题<b>省下四十秒</b>。",e:{xc:5}},
+ {t:"看到去年该岗位进面分数线：<b>68.7</b>。你把它写在了便利贴上。",e:{md:-4,sl:2}},
+ {t:"办税服务厅实地观摩，<b>第一次真切想象自己坐在窗口后面</b>。",e:{zy:4,md:6}},
+];
+
+/* ==================== 渲染：属性卡 ==================== */
+function cells(v,warn){
+  let h=`<div class="cells">`;
+  for(let i=0;i<20;i++) h+=`<i class="${i<Math.round(v/5)?'f':''}"></i>`;
+  return h+`</div>`;
+}
+function stat(label,v,warn){
+  return `<div class="stat ${warn?'warn':''}">
+    <div class="top"><span>${label}</span><b class="mono">${Math.round(v)}</b></div>
+    ${cells(v)}</div>`;
+}
+function profile(){
+  return `<div class="panel">
+    <h2>考生档案</h2>
+    <div class="eyebrow" style="margin-bottom:12px">${S.origin.n}</div>
+    ${stat("行测能力",S.xc)}
+    ${stat("申论功底",S.sl)}
+    ${stat("税务专业",S.zy)}
+    ${stat("精　　力",S.en,S.en<30)}
+    ${stat("心　　态",S.md,S.md<30)}
+    ${S.en<30?`<div class="notice" style="margin:6px 0 0">精力见底，本周学习效率减半。</div>`:``}
+  </div>`;
+}
+
+/* ==================== 流程条 ==================== */
+function setFlow(n){
+  document.querySelectorAll('#flow div').forEach(d=>{
+    const i=+d.dataset.s;
+    d.className = i===n?'on':(i<n?'done':'');
+  });
+}
+
+/* ==================== 阶段 0：报名 ==================== */
+function renderOrigin(){
+  setFlow(0);
+  $('#ticket').innerHTML='准考证号<br>—— —— ——';
+  stage.innerHTML=`
+  <div class="panel">
+    <h2>招录公告</h2>
+    <p>国家税务总局某市税务局第二税务分局公开招录<b>一级行政执法员 1 名</b>，专业不限，最低服务年限五年。笔试科目为《行政职业能力测验》与《申论》，按 <span class="mono">50%＋50%</span> 计算笔试成绩；面试按 <span class="mono">1∶3</span> 确定人选，综合成绩 = 笔试 × 50% ＋ 面试 × 50%。</p>
+    <p class="muted">距笔试还有 <b>12 周</b>。你有 12 次行动机会——每一周只能做一件事。</p>
+  </div>
+  <div class="panel">
+    <h2>选择你的考生身份</h2>
+    <div class="origins">
+      ${ORIGINS.map((o,i)=>`<button class="act" data-i="${i}">
+        <h3>${o.n}</h3><p class="d">${o.d}</p>
+        <span class="tag">${o.tag}</span>
+      </button>`).join('')}
+    </div>
+  </div>`;
+  stage.querySelectorAll('.act').forEach(b=>b.onclick=()=>startGame(+b.dataset.i));
+}
+
+/* ==================== 开局 ==================== */
+function startGame(i){
+  const o=ORIGINS[i];
+  S={origin:o,...o.s,week:1,log:[],ipts:0,ians:[]};
+  const t=`26${rnd(1000,9999)}${rnd(100000,999999)}`;
+  S.ticket=t;
+  $('#ticket').innerHTML=`准考证号<br>${t.replace(/(\d{4})(\d{4})(\d{4})/,'$1 $2 $3')}`;
+  say(`报名成功。身份：<b>${o.n}</b>，倒计时 12 周开始。`);
+  renderWeek();
+}
+function say(html){S.log.unshift(html)}
+
+/* ==================== 阶段 1：备考 ==================== */
+function renderWeek(){
+  setFlow(1);
+  stage.innerHTML=`<div class="layout">
+    <div>${profile()}</div>
+    <div>
+      <div class="panel">
+        <div class="weekbar">
+          <div class="w">第 <em>${S.week}</em> 周 <span style="font-size:13px;color:var(--ink-soft)">／ 共 ${WEEKS} 周</span></div>
+          <div class="eyebrow">本周安排</div>
+        </div>
+        <div class="origins">
+          ${ACTS.map(a=>`<button class="act" data-k="${a.k}">
+            <h3>${a.n}</h3><p class="d">${a.d}</p>
+            <span class="tag">${a.g}</span> <span class="tag cost">${a.c}</span>
+          </button>`).join('')}
+        </div>
+        <div class="log" id="log">${S.log.map(l=>`<p>${l}</p>`).join('')}</div>
+      </div>
+    </div>
+  </div>`;
+  stage.querySelectorAll('.act').forEach(b=>b.onclick=()=>doAction(b.dataset.k));
+}
+
+function apply(d){
+  const map={xc:"行测",sl:"申论",zy:"专业",en:"精力",md:"心态"};
+  let parts=[];
+  for(const k in d){
+    S[k]=cl(S[k]+d[k]);
+    parts.push(`<span class="${d[k]>0?'up':'dn'}">${map[k]} ${d[k]>0?'+':''}${d[k]}</span>`);
+  }
+  return parts.join('　');
+}
+
+function doAction(k){
+  const tired=S.en<30, half=tired?0.5:1;
+  const r=v=>Math.max(1,Math.round(v*half));
+  let d={},txt="";
+  if(k==="xc"){d={xc:r(rnd(4,7)),en:-12};txt="一整套行测掐表做完，错题本又厚了一页。";}
+  if(k==="sl"){d={sl:r(rnd(4,7)),en:-12};txt="大作文写到凌晨，标题改了四遍。";}
+  if(k==="zy"){d={zy:r(rnd(5,8)),en:-10};txt="把《税收征管法》第五十二条抄了三遍。";}
+  if(k==="mk"){
+    const sc=Math.round((S.xc+S.sl)/2+rnd(-6,6));
+    const good=sc>=58;
+    d={xc:r(2),sl:r(2),zy:r(1),en:-18,md:good?rnd(5,9):-rnd(5,10)};
+    txt=`全真模考出分 <b class="mono">${sc}</b>，${good?"排名比上次靠前，久违地踏实。":"排名掉了一截，晚饭没吃下。"}`;
+  }
+  if(k==="xx"){d={en:26,md:9};txt="睡到自然醒，江边走了两小时，脑子清空了。";}
+  if(k==="qz"){
+    const good=Math.random()<.5;
+    d={en:8,md:good?6:-8};
+    txt=good?"群里有人分享了申论热点素材，收获意外地大。":"群里晒出『已完成第 40 套』的截图，你默默退出了群聊。";
+  }
+  if(tired&&k!=="xx"&&k!=="qz"){d.md=(d.md||0)-4;txt+=" <span class='dn'>（精力不足，效率减半）</span>";}
+  say(`<b>第 ${S.week} 周｜${ACTS.find(a=>a.k===k).n}</b>　${txt}　${apply(d)}`);
+
+  if(Math.random()<.34){
+    const ev=EVENTS[rnd(0,EVENTS.length-1)];
+    say(`<b style="color:var(--seal)">突发　</b>${ev.t}　${apply(ev.e)}`);
+  }
+  S.week++;
+  if(S.week>WEEKS){renderExamIntro();return;}
+  renderWeek();
+}
+
+/* ==================== 阶段 2：笔试 ==================== */
+const PLAN=[["常识判断",3],["数量关系",2],["资料分析",1],["言语理解",1],["判断推理",1]];
+const QSEC=50;
+
+function renderExamIntro(){
+  setFlow(2);
+  S.qs=[];
+  PLAN.forEach(([c,n])=>{S.qs=S.qs.concat(sh(BANK.filter(q=>q.c===c)).slice(0,n))});
+  S.qs=sh(S.qs);
+  S.qi=0;S.right=0;S.marks=[];S.intuit=0;
+  stage.innerHTML=`<div class="panel">
+    <h2>笔试须知</h2>
+    <div class="notice">${S.ticket.replace(/(\d{4})(\d{4})(\d{4})/,'$1 $2 $3')}　考场 08 考号 27　请核对本人信息</div>
+    <p>《行政职业能力测验》抽考 <b>${S.qs.length}</b> 题，每题限时 <b class="mono">${QSEC}</b> 秒，<b>超时按错误计分</b>，作答后不可修改。《申论》由阅卷组根据你的申论功底评分。</p>
+    <p class="muted">行测卷面得分同时取决于你的答题正确率与备考积累的行测能力；心态会影响临场发挥。税务专业过硬的考生，在专业题上偶尔会被『直觉』救一把。</p>
+    <div class="row"><button class="btn primary" id="go">开始作答</button></div>
+  </div>`;
+  $('#go').onclick=renderQ;
+}
+
+function renderQ(){
+  const q=S.qs[S.qi];
+  clearInterval(timer);
+  stage.innerHTML=`<div class="panel">
+    <div class="prog">${S.qs.map((_,i)=>`<i class="${S.marks[i]||''}"></i>`).join('')}</div>
+    <div class="qhead">
+      <span class="qcat">${q.c}　第 ${S.qi+1} / ${S.qs.length} 题</span>
+      <span class="timer mono" id="tm">0:${String(QSEC).padStart(2,'0')}</span>
+    </div>
+    <div class="qtext">${esc(q.q)}</div>
+    <div id="opts">${q.o.map((o,i)=>`<button class="opt" data-i="${i}">
+      <span class="bub">${"ABCD"[i]}</span><span>${esc(o)}</span></button>`).join('')}</div>
+    <div id="after"></div>
+  </div>`;
+  stage.querySelectorAll('.opt').forEach(b=>b.onclick=()=>pick(+b.dataset.i));
+  let left=QSEC;
+  const tm=$('#tm');
+  timer=setInterval(()=>{
+    left--;
+    tm.textContent=`0:${String(Math.max(0,left)).padStart(2,'0')}`;
+    if(left<=10)tm.classList.add('hot');
+    if(left<=0){clearInterval(timer);pick(-1)}
+  },1000);
+}
+
+function pick(i){
+  clearInterval(timer);
+  const q=S.qs[S.qi];
+  let ok=i===q.a, note="";
+  if(!ok&&q.t&&S.zy>=60&&rnd(1,100)<=S.zy-45){
+    ok=true;S.intuit++;
+    note=`<div class="notice" style="margin-top:14px">【专业直觉】背过的条文在最后十秒浮了上来，你改对了答案。</div>`;
+  }
+  if(ok)S.right++;
+  S.marks[S.qi]=ok?'ok':'no';
+  const cell=stage.querySelectorAll('.prog i')[S.qi];
+  if(cell)cell.className=S.marks[S.qi];
+  stage.querySelectorAll('.opt').forEach((b,k)=>{
+    b.disabled=true;b.style.cursor='default';
+    if(k===q.a)b.classList.add('right');
+    else if(k===i)b.classList.add('wrong');
+    if(k===i)b.classList.add('pick');
+  });
+  $('#after').innerHTML=`${note}
+    <div class="exp"><b>${i<0?"作答超时":(ok?"作答正确":"作答错误")}　·　${"ABCD"[q.a]}</b><br>${esc(q.e)}</div>
+    <div class="row"><button class="btn primary" id="nx">${S.qi+1<S.qs.length?"下一题":"交卷"}</button></div>`;
+  $('#nx').onclick=()=>{S.qi++;S.qi<S.qs.length?renderQ():finishExam()};
+}
+
+function finishExam(){
+  const rate=S.right/S.qs.length;
+  const mf=0.92+S.md/100*0.13;
+  S.xcScore=cl(rate*55+S.xc*0.45,0,100)*mf;
+  S.slScore=cl(38+S.sl*0.5+rnd(-4,6),0,95)*mf;
+  S.bishi=S.xcScore*0.5+S.slScore*0.5;
+  S.line=62+rnd(0,8);
+  const pass=S.bishi>=S.line;
+  const cmt=S.sl>=70?"论点集中，对策落地，字迹工整，属一类文。":
+            S.sl>=52?"结构完整，但对策部分略显笼统，二类文中档。":
+            S.sl>=36?"归纳尚可，大作文论证单薄，二类文下档。":
+                     "偏题风险明显，材料利用不足，三类文。";
+  setFlow(2);
+  stage.innerHTML=`<div class="panel">
+    <h2>笔试成绩单</h2>
+    <table class="score">
+      <tr><th>行政职业能力测验</th><td>${f1(S.xcScore)}　<span class="muted" style="font-weight:400">（抽考 ${S.qs.length} 题，答对 ${S.right} 题${S.intuit?`，含专业直觉 ${S.intuit} 题`:``}）</span></td></tr>
+      <tr><th>申　论</th><td>${f1(S.slScore)}　<span class="muted" style="font-weight:400">（阅卷评语：${cmt}）</span></td></tr>
+      <tr class="total"><th>笔试成绩（各占 50%）</th><td>${f1(S.bishi)}</td></tr>
+      <tr><th>本岗位进面分数线</th><td>${f1(S.line)}</td></tr>
+    </table>
+    ${pass?`<div class="notice" style="margin-top:16px;border-style:solid">你以第 ${rnd(1,3)} 名进入面试，本岗位按 1∶3 确定面试人选。</div>
+      <div class="row"><button class="btn primary" id="go">前往面试考场</button></div>`
+    :`<div class="notice" style="margin-top:16px;border-style:solid">笔试成绩低于进面分数线 <span class="mono">${f1(S.line-S.bishi)}</span> 分，未进入面试。</div>`}
+  </div>
+  ${pass?``:endBlock("止步笔试","NOT SHORTLISTED",`差 ${f1(S.line-S.bishi)} 分。分数线是冷的，但你知道自己差在哪一科。`)}`;
+  if(pass)$('#go').onclick=()=>{S.ii=0;renderInterview()};
+  else bindRestart();
+}
+
+/* ==================== 阶段 3：面试 ==================== */
+function renderInterview(){
+  setFlow(3);
+  const it=INTERVIEW[S.ii];
+  if(!S.shuf)S.shuf={};
+  if(!S.shuf[S.ii])S.shuf[S.ii]=sh(it.o.map((o,i)=>({...o,i})));
+  const opts=S.shuf[S.ii];
+  stage.innerHTML=`<div class="panel">
+    <div class="qhead">
+      <span class="qcat">结构化面试　${it.c}　第 ${S.ii+1} / ${INTERVIEW.length} 题</span>
+      <span class="eyebrow">七名考官　全程录像</span>
+    </div>
+    <div class="qtext">${esc(it.q)}</div>
+    <div id="opts">${opts.map((o,i)=>`<button class="opt" data-i="${i}">
+      <span class="bub">${"ABCD"[i]}</span><span>${esc(o.t)}</span></button>`).join('')}</div>
+    <div id="after"></div>
+  </div>`;
+  stage.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+    const i=+b.dataset.i,o=opts[i];
+    S.ipts+=o.s;
+    stage.querySelectorAll('.opt').forEach((x,k)=>{
+      x.disabled=true;x.style.cursor='default';
+      if(k===i)x.classList.add('pick',o.s>=7?'right':'wrong');
+    });
+    const lv=o.s>=7?"考官普遍点头":o.s>=3?"考官表情平静":"考官停下了笔";
+    $('#after').innerHTML=`<div class="exp"><b>本题得分 ${o.s} / 7　·　${lv}</b><br>${esc(o.f)}</div>
+      <div class="row"><button class="btn primary" id="nx">${S.ii+1<INTERVIEW.length?"下一题":"退场候分"}</button></div>`;
+    $('#nx').onclick=()=>{S.ii++;S.ii<INTERVIEW.length?renderInterview():renderResult()};
+  });
+}
+
+/* ==================== 阶段 4：公示 ==================== */
+function endBlock(big,sub,text,again){
+  return `<div class="panel" style="text-align:center">
+    <div class="seal"><div><div class="big">${big}</div><div class="sm">${sub}</div></div></div>
+    <p style="max-width:none;margin:14px auto 0">${text}</p>
+    <div class="row" style="justify-content:center"><button class="btn" id="again">${again||"再考一年"}</button></div>
+  </div>`;
+}
+function bindRestart(){const b=$('#again');if(b)b.onclick=renderOrigin}
+
+function renderResult(){
+  setFlow(4);
+  S.mianshi=cl(65+S.ipts+S.zy*0.08+S.md*0.06+rnd(-2,2),60,95);
+  S.zong=S.bishi*0.5+S.mianshi*0.5;
+  const rivals=[0,1].map((_,k)=>{
+    const b=S.line+rnd(0,6)+Math.random(), m=rnd(70,88)+Math.random();
+    return {n:`考生 ${S.ticket.slice(-3)}${"AB"[k]}`,b,m,z:b*0.5+m*0.5};
+  });
+  const me={n:"本人",b:S.bishi,m:S.mianshi,z:S.zong,me:1};
+  const all=[me,...rivals].sort((a,b)=>b.z-a.z);
+  const rank=all.findIndex(x=>x.me)+1;
+  const gap=rank===1?0:all[0].z-S.zong;
+
+  let big,sub,text;
+  if(rank===1){
+    big="拟&nbsp;录&nbsp;用";sub="PUBLICITY · 5 DAYS";
+    text=`综合成绩 <b class="mono">${f1(S.zong)}</b>，岗位第一名，进入体检与考察环节，公示期五个工作日。<br>把这段时间的错题本收好——办税服务厅的窗口，比模考卷子难多了。`;
+  }else if(gap<1){
+    big="递&nbsp;补";sub="ALTERNATE";
+    text=`综合成绩 <b class="mono">${f1(S.zong)}</b>，排名第 ${rank}，与第一名相差 <b class="mono">${f1(gap)}</b> 分，列入递补人选名单。<br>差一分和差十分，第二天早上醒来的感觉是一样的。但只有前者会一直提醒你，明年还差那一分。`;
+  }else{
+    big="未&nbsp;录&nbsp;用";sub="NOT SELECTED";
+    text=`综合成绩 <b class="mono">${f1(S.zong)}</b>，排名第 ${rank}，与第一名相差 <b class="mono">${f1(gap)}</b> 分。<br>面试的差距往往不在口才，而在有没有真的想过：坐在窗口后面的那个人该怎么做事。`;
+  }
+
+  stage.innerHTML=`<div class="panel">
+    <h2>综合成绩与排名</h2>
+    <table class="score">
+      <tr><th>笔试成绩</th><td>${f1(S.bishi)}</td></tr>
+      <tr><th>面试成绩</th><td>${f1(S.mianshi)}　<span class="muted" style="font-weight:400">（三题共 ${S.ipts} / 21 分，含专业与心态加成）</span></td></tr>
+      <tr class="total"><th>综合成绩（各占 50%）</th><td>${f1(S.zong)}</td></tr>
+    </table>
+    <div class="eyebrow" style="margin-top:20px">同岗位竞争考生排名</div>
+    <ul class="ranklist">
+      ${all.map((x,i)=>`<li class="${x.me?'me':''}">
+        <span>${i+1}　${x.n}</span>
+        <span class="mono">笔试 ${f1(x.b)}　面试 ${f1(x.m)}　综合 ${f1(x.z)}</span></li>`).join('')}
+    </ul>
+  </div>
+  ${endBlock(big,sub,text,rank===1?"换个身份再来一局":"再考一年")}`;
+  bindRestart();
+}
+
+/* ==================== 启动 ==================== */
+renderOrigin();
+</script>
